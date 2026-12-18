@@ -1,0 +1,29 @@
+STEADY: calorie and walk tracker (installable web app)
+
+WHAT'S IN THIS FOLDER
+  index.html, style.css, core.js, app.js, videos.js   the app
+  sw.js, manifest.webmanifest, *.png, fonts/          offline support, icon, fonts
+
+The app has to be put on a web address that starts with https:// so your phone can
+install it and use GPS. Any free static host works. Easiest options:
+
+OPTION 1: Netlify Drop (about 2 minutes, needs a computer)
+  1. Go to app.netlify.com/drop and sign up for a free account.
+  2. Drag this whole folder onto the page.
+  3. Open the address it gives you on your phone.
+
+OPTION 2: GitHub Pages
+  1. Create a free GitHub account and a new public repository.
+  2. Upload every file and the fonts folder to it.
+  3. Repository Settings > Pages > deploy from the main branch.
+  4. Open the https://yourname.github.io/yourrepo/ address on your phone.
+
+INSTALL ON IPHONE (Chrome or Safari, iOS 16.4 or newer)
+  Chrome:  open the address, tap the Share icon, choose "Add to Home Screen".
+  Safari:  open the address, tap Share, choose "Add to Home Screen".
+  Open the app from the new icon. Allow location when you start your first walk.
+  Use ONE of them for good: Chrome and Safari keep separate data on iPhone.
+
+YOUR DATA
+  Everything stays on your phone. Settings > "Save a backup" exports a file.
+  Do this every so often. Clearing website data or deleting the app erases the data.
