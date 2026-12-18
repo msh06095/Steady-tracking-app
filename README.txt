@@ -27,3 +27,9 @@ INSTALL ON IPHONE (Chrome or Safari, iOS 16.4 or newer)
 YOUR DATA
   Everything stays on your phone. Settings > "Save a backup" exports a file.
   Do this every so often. Clearing website data or deleting the app erases the data.
+
+UPDATING THE APP LATER (GitHub)
+  1. Unzip the new steady-app.zip.
+  2. Open your steady repository on github.com, click Add file > Upload files.
+  3. Drag in all the files and the fonts folder (same names replace the old ones).
+  4. Click Commit changes. Wait 1 to 2 minutes, then close and reopen the app on your phone.

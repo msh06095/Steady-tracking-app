@@ -83,7 +83,7 @@ function todayView() {
       ${r.st.na ? `<span class="tick">${svg(P.dash, 18, 2.4)}</span>` : tick(r.st.done)}
     </button>`).join('')}
   </div>
-  ${planned ? '' : `<div class="small muted" style="padding:0 6px">Video and meditation check off when they finish playing. Walk checks off when you save a walk.</div>`}
+  ${planned ? '' : `<div class="small muted" style="padding:0 6px">Video and meditation open in YouTube, then you check them off here. Walk checks off when you save a walk.</div>`}
   </div>${navBar()}`;
 }
 
@@ -329,50 +329,25 @@ function settingsView() {
   </div>`;
 }
 
-/* ---------- WATCH ---------- */
-function watchView() {
-  const which = ui.watch, k = today(), v = pickVideo(k, which), D = day(k), done = !!(D && D[which]);
-  const other = which === 'video' ? 'med' : 'video', otherDone = !!(D && D[other]), ov = pickVideo(k, other);
+/* ---------- WATCH (opens in YouTube so the channels get the views) ---------- */
+function watchSheet() {
+  const { which, opened } = ui.sheet, k = today(), v = pickVideo(k, which), D = day(k), done = !!(D && D[which]);
   const label = which === 'video' ? 'Daily video' : 'Daily meditation';
-  if (!v) return `<div class="screen noNav"><div class="hdr"><button class="iconbtn" aria-label="Back" data-a="closeWatch">${svg(P.back, 22, 2)}</button><div class="mid"><div class="title">${label}</div></div><div style="width:44px"></div></div><div class="card empty">No videos available.</div></div>`;
-  return `<div class="screen noNav">
-  <div class="hdr"><button class="iconbtn" aria-label="Back" data-a="closeWatch">${svg(P.back, 22, 2)}</button><div class="mid"><div class="eyebrow">${label}</div><div class="title">${fmtLong(k)}</div></div><div style="width:44px"></div></div>
-  <div class="player tall" id="player"><div id="yt"></div></div>
-  <div><div style="font-size:20px;font-weight:700;line-height:1.25">${esc(v.t)}</div><div class="muted" style="font-size:14px;font-weight:500;margin-top:2px">${esc(v.c)} · YouTube</div></div>
-  <div class="banner" id="wbanner">${svg(P.check, 20, 2.2)}<span id="wbtxt">${done ? 'Checked off for today' : "Checks off today's list when it finishes"}</span></div>
-  <div class="gap8">
-    <a class="btn out" style="text-decoration:none" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube instead</a>
-    <button class="btn ghost ${done ? 'hide' : ''}" id="markbtn" data-a="markDone" data-w="${which}">Mark as watched</button>
-    <button class="linkbtn" style="color:var(--mid)" data-a="swapVideo" data-w="${which}">Pick a different one</button>
-  </div>
-  ${ov && !otherDone ? `<div class="h2 muted" style="padding:6px 4px 0">Up next today</div><button class="crow card" style="padding:0 12px;border-top:1px solid var(--tint)" data-a="openWatch" data-arg="${other}"><span class="ico">${svg(other === 'video' ? P.video : P.med, 20)}</span><span class="grow" style="display:flex;flex-direction:column"><span class="t">${other === 'video' ? 'Daily video' : 'Daily meditation'}</span><span class="s">${esc(ov.t)} · ${esc(ov.c)}</span></span>${tick(false)}</button>` : ''}
-  </div>`;
-}
-let ytPlayer = null, ytPromise = null;
-function loadYT() {
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (ytPromise) return ytPromise;
-  ytPromise = new Promise((res, rej) => {
-    const to = setTimeout(() => { ytPromise = null; rej(new Error('timeout')); }, 8000);
-    window.onYouTubeIframeAPIReady = () => { clearTimeout(to); res(window.YT); };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { clearTimeout(to); ytPromise = null; rej(new Error('blocked')); };
-    document.head.appendChild(s);
-  });
-  return ytPromise;
-}
-function initPlayer() {
-  const which = ui.watch, v = pickVideo(today(), which); if (!v) return;
-  const fallback = () => { const p = $('#player'); if (p) p.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;font-size:14px;font-weight:600">The player could not load here. Use “Open on YouTube instead”, then tap “Mark as watched”.</div>`; };
-  loadYT().then(YT => {
-    if (ui.screen !== 'watch' || !$('#yt')) return;
-    ytPlayer = new YT.Player('yt', { videoId: v.id, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 }, events: { onStateChange: e => { if (e.data === YT.PlayerState.ENDED) markDone(which); }, onError: fallback } });
-  }).catch(fallback);
+  const head = `<div class="grab"></div><div class="row sp"><div style="font-size:22px;font-weight:700">${label}</div><button class="plainbtn" aria-label="Close" data-a="closeSheet">${svg(P.close, 20, 2)}</button></div>`;
+  if (!v) return `<div class="sheetwrap"><div class="bk" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-label="${label}">${head}<div class="empty">No videos available.</div></div></div>`;
+  const link = (txt, cls) => `<a class="btn ${cls}" style="text-decoration:none" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" data-a="linkOpened">${svg(P.video, 20, 2)}${txt}</a>`;
+  let body;
+  if (done) body = `<div class="banner">${svg(P.check, 20, 2.2)}<span>Checked off for today</span></div>${link('Watch again on YouTube', 'out')}`;
+  else if (opened) body = `<div style="font-size:18px;font-weight:700;text-align:center;padding:4px 0">Did you finish it?</div><button class="btn" data-a="markDone" data-w="${which}">Yes, check it off</button><button class="btn out" data-a="watchAgain">Not yet</button>`;
+  else body = `${link('Watch on YouTube', '')}<div class="small muted center">Opens in YouTube. Come back here when you are done and check it off.</div><button class="btn out" data-a="markDone" data-w="${which}">I already watched it</button>`;
+  return `<div class="sheetwrap"><div class="bk" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-label="${label}">${head}
+    <div class="card pad"><div style="font-size:19px;font-weight:700;line-height:1.3">${esc(v.t)}</div><div class="muted" style="font-size:14px;font-weight:500;margin-top:4px">${esc(v.c)} · YouTube</div></div>
+    ${body}
+    ${done ? '' : `<button class="linkbtn" style="color:var(--mid)" data-a="swapVideo" data-w="${which}">Pick a different one</button>`}
+  </div></div>`;
 }
 function markDone(which) {
-  ensureDay(today())[which] = true; save();
-  const b = $('#wbtxt'); if (b) b.textContent = 'Checked off for today';
-  const m = $('#markbtn'); if (m) m.classList.add('hide');
-  toast('Checked off');
+  ensureDay(today())[which] = true; save(); ui.sheet = null; render(); renderSheet(); toast('Checked off');
 }
 
 /* ---------- walking engine ---------- */
@@ -415,10 +390,11 @@ const A = {
   shiftDate(d) { ui.date = addDays(ui.date, Number(d.n)); render(); },
   settings() { ui.screen = 'settings'; render(); window.scrollTo(0, 0); },
   closeSettings() { S.settings.setupDone = true; save(); ui.screen = null; render(); },
-  openWatch(d) { ui.watch = d.arg; ui.screen = 'watch'; render(); window.scrollTo(0, 0); initPlayer(); },
-  closeWatch() { ui.screen = null; ytPlayer = null; render(); },
+  openWatch(d) { ui.sheet = { type: 'watch', which: d.arg, opened: false }; renderSheet(); },
+  linkOpened() { if (ui.sheet) ui.sheet.opened = true; },
+  watchAgain() { if (ui.sheet) { ui.sheet.opened = false; renderSheet(); } },
   markDone(d) { markDone(d.w); },
-  swapVideo(d) { const D = ensureDay(today()); if (d.w === 'video') D.swapV = (D.swapV || 0) + 1; else D.swapM = (D.swapM || 0) + 1; D[d.w] = false; save(); ytPlayer = null; render(); initPlayer(); },
+  swapVideo(d) { const D = ensureDay(today()); if (d.w === 'video') D.swapV = (D.swapV || 0) + 1; else D.swapM = (D.swapM || 0) + 1; D[d.w] = false; save(); ui.sheet = { type: 'watch', which: d.w, opened: false }; render(); renderSheet(); },
   addSheet(d) { ui.sheet = { type: 'food', meal: d.m }; renderSheet(); setTimeout(() => { const e = $('#f-name'); if (e) e.focus(); }, 60); },
   addFood() {
     const n = $('#f-name'), c = $('#f-cal');
@@ -489,7 +465,7 @@ const I = {
   sugFilter(d, el) { const s = $('#sug'); if (s && ui.sheet) s.innerHTML = sugHTML(ui.sheet.meal, el.value); },
   manualPace() { const mi = parseFloat(($('#m-mi') || {}).value), mn = parseFloat(($('#m-min') || {}).value); const e = $('#m-pace'); if (e) e.textContent = mi > 0 && mn > 0 ? fmtPace(mn * 60, mi) + ' /mi' : '--'; }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) { e.preventDefault(); A[el.dataset.a](el.dataset, el); } });
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) { if (el.tagName !== 'A') e.preventDefault(); A[el.dataset.a](el.dataset, el); } });
 document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && C[el.dataset.change]) C[el.dataset.change](el.dataset, el); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && I[el.dataset.input]) I[el.dataset.input](el.dataset, el); });
 
@@ -498,13 +474,12 @@ function render() {
   const app = $('#app');
   let html;
   if (ui.screen === 'settings') html = settingsView();
-  else if (ui.screen === 'watch') html = watchView();
   else html = ui.tab === 'today' ? todayView() : ui.tab === 'food' ? foodView() : ui.tab === 'walk' ? walkView() : progView();
   app.innerHTML = html;
 }
 function renderSheet() {
   const s = ui.sheet, el = $('#sheet');
-  el.innerHTML = !s ? '' : s.type === 'food' ? foodSheet() : s.type === 'plan' ? planSheet() : s.type === 'manual' ? manualSheet() : s.type === 'weight' ? weightSheet() : s.type === 'finish' ? finishSheet() : '';
+  el.innerHTML = !s ? '' : s.type === 'food' ? foodSheet() : s.type === 'plan' ? planSheet() : s.type === 'manual' ? manualSheet() : s.type === 'weight' ? weightSheet() : s.type === 'finish' ? finishSheet() : s.type === 'watch' ? watchSheet() : '';
   document.body.style.overflow = s ? 'hidden' : '';
 }
 function renderAll() { const n = $('#f-name'), c = $('#f-cal'); render(); renderSheet(); }
@@ -515,6 +490,7 @@ document.addEventListener('visibilitychange', () => {
   if (ui.loaded !== today()) { ui.loaded = today(); ui.date = today(); ui.month = today().slice(0, 7); lockPast(); save(); ui.sheet = null; renderSheet(); if (ui.screen !== 'settings') ui.screen = null; }
   if (S.activeWalk) { startGPS(); wake(); }
   render();
+  if (ui.sheet && ui.sheet.type === 'watch') renderSheet();   // shows "Did you finish it?" after coming back from YouTube
 });
 
 /* start */
