@@ -98,13 +98,25 @@ function suggestions(meal, q) {
 
 /* ---------- daily videos ---------- */
 const KINDS = { video: 'motivation', med: 'meditation' };
+// Each day gets one video of each kind. It is chosen the first time you look at it and then kept for that day.
+// Videos you have not been shown yet come first, in list order (new uploads are added to the front of the list).
+// When you have been through the whole list it starts over, so repeats are fine.
 function pickVideo(k, which) { // which: 'video' | 'med'
   const list = (window.VIDEOS || {})[KINDS[which]] || [];
   if (!list.length) return null;
-  const D = day(k);
-  const swap = D ? (which === 'video' ? D.swapV : D.swapM) || 0 : 0;
-  const off = which === 'video' ? 0 : 17;
-  return list[(((dayNum(k) + off + swap) % list.length) + list.length) % list.length];
+  S.picks = S.picks || {}; S.seen = S.seen || { video: [], med: [] };
+  const pk = k + ':' + which;
+  let v = S.picks[pk] && list.find(x => x.id === S.picks[pk]);
+  if (!v) {
+    let seen = S.seen[which] = S.seen[which] || [];
+    let pool = list.filter(x => !seen.includes(x.id));
+    if (!pool.length) { seen = S.seen[which] = []; pool = list.slice(); }
+    v = pool[0]; seen.push(v.id); S.picks[pk] = v.id;
+    const cut = addDays(today(), -30);
+    for (const key of Object.keys(S.picks)) if (key.slice(0, 10) < cut) delete S.picks[key];
+    save();
+  }
+  return v;
 }
 
 /* ---------- walks ---------- */

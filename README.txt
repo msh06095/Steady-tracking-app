@@ -33,3 +33,9 @@ UPDATING THE APP LATER (GitHub)
   2. Open your steady repository on github.com, click Add file > Upload files.
   3. Drag in all the files and the fonts folder (same names replace the old ones).
   4. Click Commit changes. Wait 1 to 2 minutes, then close and reopen the app on your phone.
+
+AUTOMATIC NEW VIDEOS (optional)
+  scripts/update-videos.mjs checks your channels every Monday and adds new YouTube Shorts to videos.js.
+  To turn it on, create the file .github/workflows/update-videos.yml in your repository and paste in
+  the contents of scripts/update-videos-workflow.yml (steps are in the chat).
+  Edit scripts/channels.json to change channels or filter words, and scripts/blocklist.txt to ban a video.

@@ -1,0 +1,2 @@
+# Put a YouTube video ID on its own line to keep it out of the app for good.
+# Lines starting with # are ignored. Example: dQw4w9WgXcQ

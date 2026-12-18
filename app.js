@@ -11,7 +11,7 @@ const P = {
   note: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', dash: 'M6 12h12', bolt: 'M13 3L5 13h6l-1 8 8-10h-6z',
   today: 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
   food: 'M4 11h16a8 8 0 0 1-16 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3',
-  walk: 'M11.2 4.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M12.5 8.5l-3 4 2.5 2.5-1 5M12.5 8.5l3 3 3 .8M12 15l3 2 .8 3.5',
+  walk: 'M12 4.5a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0M12.15 9.3L6.75 21.66M10.5 13.86l3.84 2.58v5.22M4.5 12C6.6 9.9 9 8.55 10.8 8.64C12.3 8.7 12.9 9.6 14.1 10.95C15.6 12.6 17.4 13.5 19.5 13.5',
   prog: 'M5 20V11M12 20V4M19 20v-6M3 20h18',
   video: 'M4 6h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM17 10l4-2v8l-4-2',
   med: 'M12 20c-4 0-7-3-7-7 4 0 7 3 7 7zM12 20c4 0 7-3 7-7-4 0-7 3-7 7zM12 4c2 2 2.5 5 0 8-2.5-3-2-6 0-8',
@@ -57,7 +57,7 @@ function weekStrip() {
 }
 function todayView() {
   const k = today(), c = checklist(k), planned = isPlanned(k), skipped = isSkipped(k), n = streak();
-  const v = pickVideo(k, 'video'), m = pickVideo(k, 'med');
+  const v = planned ? null : pickVideo(k, 'video'), m = planned ? null : pickVideo(k, 'med');
   const doneN = [c.video, c.med, c.walk, c.cal].filter(x => x.done).length;
   const L = limitFor(k), rem = L - totalOf(k), has = foodsOf(k).length > 0;
   const rows = [
@@ -394,7 +394,7 @@ const A = {
   linkOpened() { if (ui.sheet) ui.sheet.opened = true; },
   watchAgain() { if (ui.sheet) { ui.sheet.opened = false; renderSheet(); } },
   markDone(d) { markDone(d.w); },
-  swapVideo(d) { const D = ensureDay(today()); if (d.w === 'video') D.swapV = (D.swapV || 0) + 1; else D.swapM = (D.swapM || 0) + 1; D[d.w] = false; save(); ui.sheet = { type: 'watch', which: d.w, opened: false }; render(); renderSheet(); },
+  swapVideo(d) { delete (S.picks || {})[today() + ':' + d.w]; const D = ensureDay(today()); D[d.w] = false; save(); ui.sheet = { type: 'watch', which: d.w, opened: false }; render(); renderSheet(); },
   addSheet(d) { ui.sheet = { type: 'food', meal: d.m }; renderSheet(); setTimeout(() => { const e = $('#f-name'); if (e) e.focus(); }, 60); },
   addFood() {
     const n = $('#f-name'), c = $('#f-cal');

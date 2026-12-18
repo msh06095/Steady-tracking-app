@@ -1,0 +1,16 @@
+{
+  "_help": "kind is where the video goes: motivation or meditation. 'deny' words skip a video. For meditation channels 'allow' words must also appear. Only YouTube Shorts are added. Edit freely; every word is a case-insensitive pattern.",
+  "maxNewPerChannelPerRun": 8,
+  "channels": [
+    { "handle": "headspace", "name": "Headspace", "kind": "meditation" },
+    { "handle": "TheMindfulMovement", "name": "Mindful Movement", "kind": "meditation" },
+    { "handle": "DeclutterTheMind", "name": "Declutter The Mind", "kind": "meditation" },
+    { "handle": "HalfofCarla", "name": "Half of Carla", "kind": "motivation" },
+    { "handle": "drmorgannolte", "name": "Dr. Morgan Nolte", "kind": "motivation" },
+    { "handle": "PBFWorkouts", "name": "PBF Workouts", "kind": "motivation" },
+    { "handle": "ProgramYourselfThin", "name": "Program Yourself Thin", "kind": "motivation" }
+  ],
+  "meditationAllow": ["breath", "meditat", "calm", "relax", "mindful", "pause", "worr", "stress", "anxi", "sleep", "rest", "reset", "ground", "let go", "letting go", "gratitude", "present", "peace", "body", "focus", "kind", "visuali", "moment", "notice", "release", "gentle", "quiet", "still"],
+  "meditationDeny": ["download", "app\\b", "trailer", "podcast", "interview", "subscribe", "sale", "offer", "premium", "free trial", "new feature", "announce", "giveaway"],
+  "motivationDeny": ["vlog", "what i eat", "day in the life", "grocery", "haul", "recipe", "review", "q&a", "giveaway", "sponsor", "supplement", "collagen", "discount", "code\\b", "ozempic", "wegovy", "mounjaro", "glp", "diet", "overeat", "permission", "skinny", "thin\\b", "cheat", "binge", "fasting", "before and after", "unbox", "tour", "grwm", "get ready", "link in bio", "podcast", "live\\b", "stream", "workout", "routine", "reps", "price", "buy", "shop", "product", "protein", "meal prep"]
+}
