@@ -1,7 +1,7 @@
 // Caches the app shell so it opens instantly and works offline.
-const CACHE = 'steady-v4';
+const CACHE = 'steady-v5';
 const FILES = [
-  './', './index.html', './style.css', './core.js', './app.js', './videos.js', './manifest.webmanifest',
+  './', './index.html', './style.css', './core.js', './widget.js', './app.js', './videos.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/dm-sans-latin-400-normal.woff2', './fonts/dm-sans-latin-500-normal.woff2',
   './fonts/dm-sans-latin-600-normal.woff2', './fonts/dm-sans-latin-700-normal.woff2'

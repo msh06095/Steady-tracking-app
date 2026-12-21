@@ -39,3 +39,13 @@ AUTOMATIC NEW VIDEOS (optional)
   To turn it on, create the file .github/workflows/update-videos.yml in your repository and paste in
   the contents of scripts/update-videos-workflow.yml (steps are in the chat).
   Edit scripts/channels.json to change channels or filter words, and scripts/blocklist.txt to ban a video.
+
+----------------------------------------------------------------
+HOME-SCREEN WIDGET (optional, iPhone, uses the free Scriptable app)
+----------------------------------------------------------------
+Steady > Settings > Home-screen widget. Paste a GitHub token that only has the
+"gist" permission. Steady then keeps a tiny summary (today's calories, checklist
+count, streak) in a private gist in your GitHub account. The Scriptable script
+(Steady-widget.js, sent separately) reads it and draws the widget.
+Food names, walks and weights are never sent. Turn it off any time in Settings;
+delete the token at github.com > Settings > Developer settings.

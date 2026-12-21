@@ -39,7 +39,7 @@ function load() {
   return fresh();
 }
 let S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } if (typeof W !== 'undefined') W.schedule(); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 function day(k) { return S.days[k] || null; }

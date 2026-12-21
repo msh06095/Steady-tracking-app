@@ -325,6 +325,17 @@ function settingsView() {
     <label class="btn out" style="cursor:pointer">Restore from a backup<input type="file" accept="application/json,.json" class="hide" data-change="importData"></label>
     <button class="btn ghost" style="color:var(--rust)" data-a="resetAll">Erase everything</button>
   </div>
+  <div class="card pad gap12">
+    <div><div class="h2">Home-screen widget</div><div class="small muted">Optional. Shows your calories left on your iPhone home screen using the free Scriptable app. Only today's calorie total, checklist count and streak are copied to a private note in your own GitHub account. Food names, walks and weights stay on this phone.</div></div>
+    ${W.on() ? `<div class="banner">${svg(P.check, 18, 2.2)}<span class="small" style="font-weight:500">Widget sync is on${W.cfg.last ? ' · last sent ' + new Date(W.cfg.last).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''}</span></div>
+    ${W.cfg.err ? `<div class="small" style="color:var(--rust);font-weight:600">${esc(W.cfg.err)}</div>` : ''}
+    <label><span class="lbl">Your widget code (paste this into the Scriptable script)</span><input class="field" readonly value="${esc(W.cfg.gist)}" onfocus="this.select()"></label>
+    <button class="btn out" data-a="widgetSync">Send now</button>
+    <button class="btn ghost" style="color:var(--rust)" data-a="widgetOff">Turn off widget sync</button>`
+    : `<label><span class="lbl">GitHub token</span><input class="field" id="w-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_..."></label>
+    ${W.msg ? `<div class="small" style="color:var(--rust);font-weight:600">${esc(W.msg)}</div>` : ''}
+    <button class="btn" data-a="widgetOn">${W.busy ? 'Working...' : 'Turn on widget sync'}</button>`}
+  </div>
   <button class="btn" data-a="closeSettings">Done</button>
   </div>`;
 }
@@ -444,13 +455,16 @@ const A = {
     addWalk(date, mi, mn * 60, true); ui.sheet = null; render(); renderSheet(); toast('Walk added');
   },
   setMode(d) { S.settings.mode = d.m; save(); render(); },
+  async widgetOn() { const el = $('#w-token'); const ok = await W.create(el ? el.value : ''); render(); toast(ok ? 'Widget sync is on' : 'Not turned on'); },
+  async widgetSync() { toast('Sending...'); const ok = await W.sync(true); render(); toast(ok ? 'Sent' : 'Could not send'); },
+  widgetOff() { if (!confirm('Turn off widget sync on this phone? Your widget will stop updating.')) return; W.off(); render(); toast('Widget sync is off'); },
   exportData() {
     const text = exportJSON(), name = `steady-backup-${today()}.json`;
     const file = new File([text], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Steady backup' }).catch(() => { }); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Backup saved');
   },
-  resetAll() { if (!confirm('Erase all your food, walks and weights from this phone? This cannot be undone.')) return; if (!confirm('Really erase everything?')) return; stopGPS(); localStorage.removeItem(KEY); S = fresh(); save(); ui.screen = 'settings'; ui.tab = 'today'; render(); }
+  resetAll() { if (!confirm('Erase all your food, walks and weights from this phone? This cannot be undone.')) return; if (!confirm('Really erase everything?')) return; stopGPS(); localStorage.removeItem(KEY); W.off(); S = fresh(); save(); ui.screen = 'settings'; ui.tab = 'today'; render(); }
 };
 const C = {
   pickDate(d, el) { if (el.value) { ui.date = el.value; render(); } },
@@ -489,6 +503,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (ui.loaded !== today()) { ui.loaded = today(); ui.date = today(); ui.month = today().slice(0, 7); lockPast(); save(); ui.sheet = null; renderSheet(); if (ui.screen !== 'settings') ui.screen = null; }
   if (S.activeWalk) { startGPS(); wake(); }
+  W.schedule(500);
   render();
   if (ui.sheet && ui.sheet.type === 'watch') renderSheet();   // shows "Did you finish it?" after coming back from YouTube
 });
